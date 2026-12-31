@@ -11,6 +11,9 @@
 		"test": "vp test",
 		"typecheck": "cf workers types && vp check --no-fmt --no-lint"
 	},
+	"dependencies": {
+		"hono": "^5.0.7"
+	},
 	"devDependencies": {
 		"@cloudflare/oxlint-config": "0.3.0",
 		"@cloudflare/vite-plugin": "^2.0.0",
@@ -27,8 +30,5 @@
 	},
 	"engines": {
 		"node": "^22.19.0 || ^24.11.0 || >=26.0.0"
-	},
-	"dependencies": {
-		"hono": "^5.0.7"
 	}
 }

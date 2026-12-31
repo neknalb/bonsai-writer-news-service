@@ -1,53 +1,48 @@
-import { assertEquals } from "jsr:@std/assert";
-import { app } from "./main.ts";
+import app from "./main.ts";
+// import { exports } from "cloudflare:workers";
+import { expect, it } from "vite-plus/test";
 
-Deno.test("Root route returns API information", async () => {
-  const response = await app.request("/");
-  const data = await response.json();
+it("returns basic API information for the root route", async () => {
+	const response = await app.request("/");
+    const data = await response.json();
 
-  assertEquals(response.status, 200);
-  assertEquals(data, {
-    message: "News API",
-    version: "1.0.0",
-    endpoints: {
-      "GET /news": "Get available news ordered by date",
-    },
-  });
+	expect(response.status).toBe(200);
+	expect(data).toStrictEqual({
+		message: "News API",
+		version: "1.0.0",
+		endpoints: {
+			"GET /news": "Get available news ordered by date",
+		},
+    });
 });
 
-Deno.test("Unknown routes return 404 with correct error message", async () => {
-  const response = await app.request("/nonexistent");
-  const data = await response.json();
+it("returns 404 with correct error message for unknown routes", async () => {
+    const response = await app.request("/nonexistent");
+    const data = await response.json();
 
-  assertEquals(response.status, 404);
-  assertEquals(data, {
-    error: "Route not found",
-    message: "Use /news to get available news ordered by date",
-  });
+    expect(response.status).toBe(404);
+    expect(data).toStrictEqual({
+		error: "Route not found",
+		message: "Use /news to get available news ordered by date",
+	});
 });
 
-Deno.test("CORS headers are set correctly", async () => {
-  const response = await app.request("/");
+it("has CORS headers set up correctly", async () => {
+	const response = await app.request("/");
 
-  assertEquals(response.headers.get("Access-Control-Allow-Origin"), "*");
-  assertEquals(response.headers.get("Access-Control-Allow-Methods"), "GET");
-  assertEquals(
-    response.headers.get("Access-Control-Allow-Headers"),
-    "Content-Type",
-  );
+	expect(response.headers.get("Access-Control-Allow-Origin")).toBe("*");
+	expect(response.headers.get("Access-Control-Allow-Methods")).toBe("GET");
+	expect(response.headers.get("Access-Control-Allow-Headers")).toBe("Content-Type");
 });
 
-Deno.test("CORS headers are set for /news route", async () => {
-  const response = await app.request("/news");
+it("has CORS headers set up for /news route", async () => {
+	const response = await app.request("/news");
 
-  assertEquals(response.headers.get("Access-Control-Allow-Origin"), "*");
-  assertEquals(response.headers.get("Access-Control-Allow-Methods"), "GET");
-  assertEquals(
-    response.headers.get("Access-Control-Allow-Headers"),
-    "Content-Type",
-  );
+	expect(response.headers.get("Access-Control-Allow-Origin")).toBe("*");
+	expect(response.headers.get("Access-Control-Allow-Methods")).toBe("GET");
+	expect(response.headers.get("Access-Control-Allow-Headers")).toBe("Content-Type");
 });
 
-// Deno.test('Route /news calls newsRoutes', async () => {
+// it('calls newsRoutes for route /news', async () => {
 // TO BE IMPLEMENTED
 // });

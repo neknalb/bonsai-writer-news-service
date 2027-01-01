@@ -1,41 +1,43 @@
 name: Test and Deploy
 
-on: [push, pull_request]
+on: push
 
 jobs:
   test-and-deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
-      - name: Setup Deno
-        uses: denoland/setup-deno@v2
+      - name: Set up Node
+        uses: actions/setup-node@v6
         with:
-          deno-version: v2.3.x
+          node-version: 24
+          cache: npm
 
-      - name: Check formatting
-        run: deno fmt --check
+      - run: npm ci
 
-      - name: Run linting
-        run: deno lint
+      - name: Check formatting, linting, types
+        run: npm run check
 
       - name: Run tests
-        run: deno test -N
+        run: npm run test
 
-      - name: Deploy to staging
+      - name: Build
+        run: npx cf build
+
+      - name: Deploy preview
         if: github.ref != 'refs/heads/main'
+        run: npx cf previews deploy
         env:
-          DENO_DEPLOY_TOKEN: ${{ secrets.DENO_DEPLOY_TOKEN }}
-        run: |
-          deno install -A jsr:@deno/deployctl --global
-          deployctl deploy
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_DEPLOY_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
 
-      - name: Deploy to production
+      - name: Deploy production
         if: github.ref == 'refs/heads/main'
+        run: npx cf deploy --prebuilt
         env:
-          DENO_DEPLOY_TOKEN: ${{ secrets.DENO_DEPLOY_TOKEN }}
-        run: |
-          deno install -A jsr:@deno/deployctl --global
-          deployctl deploy --prod
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_DEPLOY_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}

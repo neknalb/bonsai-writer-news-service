@@ -1,9 +1,14 @@
-### Deno ###
+### Package Manager, Cloudflare, and more ###
 /node_modules
-.env
-*.orig
-*.pyc
-*.swp
+dist/
+.cloudflare/
+.wrangler/
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example
+*.log
+.vitest/
 
 ### macOS ###
 # General
@@ -45,14 +50,4 @@ Temporary Items
 !.vscode/launch.json
 !.vscode/extensions.json
 !.vscode/*.code-snippets
-
-# Local History for Visual Studio Code
 .history/
-
-# Built Visual Studio Code Extensions
-*.vsix
-
-### VisualStudioCode Patch ###
-# Ignore all local history of files
-.history
-.ionide

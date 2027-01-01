@@ -7,6 +7,8 @@ export default defineConfig({
 		compatibilityDate: "2026-12-17",
 		entrypoint,
 		domains: ["news.bonsai-writer.com"],
+		workersDev: true,
+		previewUrls: true,
 		// observability: {
 		// 	enabled: true,
 		// 	logs: { enabled: true },

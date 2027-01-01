@@ -1,83 +1,70 @@
-import { assertEquals } from 'jsr:@std/assert';
-import { createNewsRoutes } from './news.routes.ts';
-import { NewsOfADate } from '../services/news.service.ts';
+import { expect, it } from "vite-plus/test";
+import { createNewsRoutes } from "./news.routes.ts";
+import type { NewsOfADate } from "../services/news.service.ts";
 
-// Mock-Daten für Tests
+// Mock data for tests
 const mockData: Array<NewsOfADate> = [
-  {
-    date: '2024-01-01',
-    title: 'Mock Title 1',
-    content: 'Mock Content 1',
-  },
-  {
-    date: '2024-04-02',
-    title: 'Mock Title 2',
-    content: 'Mock Content 2',
-  },
+	{
+		date: "2024-01-01",
+		title: "Mock Title 1",
+		content: "Mock Content 1",
+	},
+	{
+		date: "2024-04-02",
+		title: "Mock Title 2",
+		content: "Mock Content 2",
+	},
 ];
 
-Deno.test({
-  name: 'GET / returns all news ordered by date',
-  async fn() {
-    // Erstelle Routes mit Mock-Datenquelle
-    const newsRoutes = createNewsRoutes(
-      () => Promise.resolve(mockData),
-    );
+type NewsResponse = {
+	total: number;
+	result: Array<NewsOfADate>;
+};
 
-    const response = await newsRoutes.request('/');
-    const responseData = await response.json();
+it("returns all news ordered by date for `GET /` when there are news", async () => {
+	const newsRoutes = createNewsRoutes(() => Promise.resolve(mockData));
 
-    // Assertions
-    assertEquals(response.status, 200);
-    assertEquals(responseData.total, 2);
-    assertEquals(responseData.result.length, 2);
-    assertEquals(responseData.result[0].title, 'Mock Title 1');
-    assertEquals(responseData.result[1].title, 'Mock Title 2');
-  },
+	const response = await newsRoutes.request("/");
+	const responseData = await response.json<NewsResponse>();
+
+	expect(response.status).toBe(200);
+	expect(responseData.total).toBe(2);
+	expect(responseData.result.length).toBe(2);
+
+	expect(responseData.result[0].title).toBe("Mock Title 1");
+	expect(responseData.result[1].title).toBe("Mock Title 2");
 });
 
-Deno.test({
-  name: 'GET / returns correct structure',
-  async fn() {
-    const newsRoutes = createNewsRoutes(
-      () => Promise.resolve(mockData),
-    );
+it("returns correct structure (object) for `GET /` when there are news", async () => {
+	const newsRoutes = createNewsRoutes(() => Promise.resolve(mockData));
 
-    const response = await newsRoutes.request('/');
-    const responseData = await response.json();
+	const response = await newsRoutes.request("/");
+	const responseData = await response.json<NewsResponse>();
 
-    assertEquals(typeof responseData.total, 'number');
-    assertEquals(Array.isArray(responseData.result), true);
+	expect(typeof responseData.total).toBe("number");
+	expect(Array.isArray(responseData.result)).toBe(true);
 
-    responseData.result.forEach((news: unknown) => {
-      assertEquals(typeof (news as NewsOfADate).date, 'string');
-      assertEquals(typeof (news as NewsOfADate).title, 'string');
-      assertEquals(typeof (news as NewsOfADate).content, 'string');
-    });
-  },
+	responseData.result.forEach((news) => {
+		expect(typeof news.date).toBe("string");
+		expect(typeof news.title).toBe("string");
+		expect(typeof news.content).toBe("string");
+	});
 });
 
-Deno.test({
-  name: 'GET / handles empty news data',
-  async fn() {
-    const newsRoutes = createNewsRoutes(
-      () => Promise.resolve([]),
-    );
+it("returns empty news response object for `GET /` when there are no news", async () => {
+	const newsRoutes = createNewsRoutes(() => Promise.resolve([]));
 
-    const response = await newsRoutes.request('/');
-    const responseData = await response.json();
+	const response = await newsRoutes.request("/");
+	const responseData = await response.json<NewsResponse>();
 
-    assertEquals(response.status, 200);
-    assertEquals(responseData.total, 0);
-    assertEquals(responseData.result.length, 0);
-  },
+	expect(response.status).toBe(200);
+	expect(responseData.total).toBe(0);
+	expect(responseData.result.length).toBe(0);
 });
 
-Deno.test('Route /nonexistent returns 404', async () => {
-  const newsRoutes = createNewsRoutes(
-    () => Promise.resolve([]),
-  );
-  const response = await newsRoutes.request('/nonexistent');
+it("returns 404 for /nonexistent", async () => {
+	const newsRoutes = createNewsRoutes(() => Promise.resolve([]));
+	const response = await newsRoutes.request("/nonexistent");
 
-  assertEquals(response.status, 404);
+	expect(response.status).toBe(404);
 });

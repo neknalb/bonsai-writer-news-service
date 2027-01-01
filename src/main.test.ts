@@ -1,10 +1,9 @@
-import app from "./main.ts";
-// import { exports } from "cloudflare:workers";
 import { expect, it } from "vite-plus/test";
+import app from "./main.ts";
 
 it("returns basic API information for the root route", async () => {
 	const response = await app.request("/");
-    const data = await response.json();
+	const data = await response.json();
 
 	expect(response.status).toBe(200);
 	expect(data).toStrictEqual({
@@ -13,15 +12,15 @@ it("returns basic API information for the root route", async () => {
 		endpoints: {
 			"GET /news": "Get available news ordered by date",
 		},
-    });
+	});
 });
 
 it("returns 404 with correct error message for unknown routes", async () => {
-    const response = await app.request("/nonexistent");
-    const data = await response.json();
+	const response = await app.request("/nonexistent");
+	const data = await response.json();
 
-    expect(response.status).toBe(404);
-    expect(data).toStrictEqual({
+	expect(response.status).toBe(404);
+	expect(data).toStrictEqual({
 		error: "Route not found",
 		message: "Use /news to get available news ordered by date",
 	});

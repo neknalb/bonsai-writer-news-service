@@ -25,22 +25,29 @@ export async function getAllNewsOrderedByDate(): Promise<Array<NewsOfADate>> {
 		.sort((a, b) => (a.date > b.date ? -1 : 1));
 }
 
-async function loadNewsData(): Promise<Map<string, News>> {
-	console.log("call to loadNewsData");
-	const newsData: Map<string, News> = new Map();
-	// const dataDirPath = "./data";
+const newsFiles = import.meta.glob<string>("../data/*.md", {
+	query: "?raw",
+	import: "default",
+	eager: true,
+});
 
-	// for await (const entry of Deno.readDir(dataDirPath)) {
-	//   console.log('did load some file');
-	//   if (entry.isFile && entry.name.endsWith('.md')) {
-	//     const filePath = `${dataDirPath}/${entry.name}`;
-	//     const content = await Deno.readTextFile(filePath);
-	//     const title = content.split('\n')[0].replace('# ', '').trim();
-	//     const body = content.split('\n').slice(1).join('\n').trim();
-	//     const date = entry.name.replace('.md', '');
-	//     newsData.set(date, { title, content: body });
-	//   }
-	// }
+async function loadNewsData(): Promise<Map<string, News>> {
+	const newsData = new Map<string, News>();
+
+	for (const [filePath, content] of Object.entries(newsFiles)) {
+		const fileName = filePath.split("/").at(-1);
+
+		if (!fileName?.endsWith(".md")) {
+			continue;
+		}
+
+		const lines = content.split("\n");
+		const title = lines[0]?.replace(/^#\s*/, "").trim() ?? "";
+		const body = lines.slice(1).join("\n").trim();
+		const date = fileName.slice(0, -".md".length);
+
+		newsData.set(date, { title, content: body });
+	}
 
 	return newsData;
 }

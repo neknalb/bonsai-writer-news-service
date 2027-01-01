@@ -25,13 +25,13 @@ export async function getAllNewsOrderedByDate(): Promise<Array<NewsOfADate>> {
 		.sort((a, b) => (a.date > b.date ? -1 : 1));
 }
 
-const newsFiles = import.meta.glob<string>("../data/*.md", {
+const newsFiles = import.meta.glob<string>("../../data/*.md", {
 	query: "?raw",
 	import: "default",
 	eager: true,
 });
 
-async function loadNewsData(): Promise<Map<string, News>> {
+export async function loadNewsData(): Promise<Map<string, News>> {
 	const newsData = new Map<string, News>();
 
 	for (const [filePath, content] of Object.entries(newsFiles)) {
